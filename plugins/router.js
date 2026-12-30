@@ -676,33 +676,29 @@ function registerTopDetail(app) {
 
 // 注册热门搜索接口
 function registerHotKeys(app) {
-  app.use('/api/getHotKeys', (req, res) => {
-    const url = 'https://c.y.qq.com/splcloud/fcgi-bin/gethotkey.fcg'
-
-    return get(url, {
-      g_tk_new_20200303: token,
-    }).then(response => {
-      const data = response.data
-      if (data.code === ERR_OK) {
-        res.end(
-          JSON.stringify({
-            code: ERR_OK,
-            result: {
-              hotKeys: data.data.hotkey
-                .map(key => {
-                  return {
-                    key: key.k,
-                    id: key.n,
-                  }
-                })
-                .slice(0, 10),
-            },
-          })
-        )
-      } else {
-        throw new Error('Upstream error: ' + data?.code)
-      }
+  app.use('/api/getHotKeys', async (req, res) => {
+    const { data } = await post('https://u.y.qq.com/cgi-bin/musicu.fcg', {
+      comm: { ct: 24, cv: 0, format: 'json', platform: 'yqq.json' },
+      req_0: {
+        module: 'music.musicsearch.HotkeyService',
+        method: 'GetHotkeyForQQMusicMobile',
+        param: { searchid: sessionIdGeneratorGet(1), remoteplace: 'txt.yqq.top', from: 'yqqweb' },
+      },
     })
+
+    const block = data?.req_0
+    const list = block?.data?.vec_hotkey
+    if (data?.code !== ERR_OK || block?.code !== ERR_OK || !Array.isArray(list)) {
+      throw new Error('Invalid hotkey response')
+    }
+
+    // 官网仅展示 type 3 的热词，项目保留前 10 条并使用数字作为列表键。
+    const hotKeys = list
+      .filter(item => item?.type === 3 && typeof item.title === 'string' && item.title.trim())
+      .slice(0, 10)
+      .map((item, index) => ({ key: item.title.trim(), id: index + 1 }))
+
+    res.end(JSON.stringify({ code: ERR_OK, result: { hotKeys } }))
   })
 }
 
