@@ -119,6 +119,7 @@ export default {
     }
   }
   .slider-wrapper {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -127,11 +128,12 @@ export default {
     overflow: hidden;
     .slider-group {
       position: relative;
-      overflow: hidden;
+      display: flex;
+      touch-action: pan-y;
       white-space: nowrap;
       .slider-page {
-        display: inline-block;
-        width: 100%;
+        flex: 0 0 100%;
+        min-width: 0;
         transform: translate3d(0, 0, 0);
         backface-visibility: hidden;
         .name {

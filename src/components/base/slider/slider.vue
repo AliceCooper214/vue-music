@@ -20,7 +20,6 @@
 </template>
 
 <script>
-import { ref } from 'vue'
 import useSlider from './use-slider'
 export default {
   name: 'slider',
@@ -33,28 +32,25 @@ export default {
     },
   },
   setup() {
-    const rootRef = ref(null)
-    const { currentPageIndex } = useSlider(rootRef)
-
-    return {
-      rootRef,
-      currentPageIndex,
-    }
+    return useSlider()
   },
 }
 </script>
 
 <style lang="scss" scoped>
 .slider {
+  position: relative;
+  overflow: hidden;
   min-height: 1px;
   font-size: 0;
   touch-action: pan-y;
   .slider-group {
     position: relative;
-    overflow: hidden;
+    display: flex;
     white-space: nowrap;
     .slider-page {
-      display: inline-block;
+      flex: 0 0 100%;
+      min-width: 0;
       transform: translate3d(0, 0, 0);
       backface-visibility: hidden;
       a {
