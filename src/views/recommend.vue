@@ -62,8 +62,8 @@ export default {
   },
   async created() {
     const result = await getRecommend()
-    this.sliders = result.sliders
-    this.albums = result.albums
+    this.sliders = result?.sliders ?? []
+    this.albums = result?.albums ?? []
   },
   methods: {
     selectItem(album) {

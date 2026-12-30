@@ -48,7 +48,7 @@ export default function createDetailComponent(name, key, fetch) {
         return
       }
       const result = await fetch(data)
-      this.songs = await processSongs(result.songs)
+      this.songs = await processSongs(result?.songs ?? [])
       this.loading = false
     },
   }

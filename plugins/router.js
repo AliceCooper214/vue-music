@@ -3,7 +3,7 @@
  * 对于从第三方接口返回的数据，我们会做一层数据处理，最终提供给前端的数据前端可以直接使用，无需再处理。这样也比较符合真实企业项目的开发规范，即数据的处理放在后端做，前端只做数据渲染和交互。
  */
 import axios from 'axios'
-import pinyin from 'pinyin'
+import { pinyin } from 'pinyin'
 import { Base64 } from 'js-base64'
 import qs from 'querystring'
 // 获取签名方法
@@ -45,6 +45,8 @@ function getUid() {
 // 修改请求的 headers 值，合并公共请求参数
 function get(url, params) {
   return axios.get(url, {
+    timeout: 10000,
+    responseEncoding: 'utf8',
     headers: {
       referer: 'https://y.qq.com/',
       origin: 'https://y.qq.com/',
@@ -57,10 +59,12 @@ function get(url, params) {
 // 修改请求的 headers 值
 function post(url, params) {
   return axios.post(url, params, {
+    timeout: 10000,
+    responseEncoding: 'utf8',
     headers: {
       referer: 'https://y.qq.com/',
       origin: 'https://y.qq.com/',
-      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Type': 'application/json',
     },
   })
 }
@@ -109,16 +113,22 @@ function mergeSinger(singer) {
 }
 
 // 注册后端路由
-function registerRouter(app) {
-  app.use(function (err, req, res, next) {
-    // 在这里处理异常
-    console.error(err) // 输出错误信息到控制台
-
-    // 可以根据需要自定义错误处理逻辑
-    res.statusCode = 500
-    res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify({ error: 'Internal Server Error' }))
-  })
+function registerRouter(middlewares) {
+  const app = {
+    use(path, handler) {
+      middlewares.use(path, async (req, res) => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        try {
+          await handler(req, res)
+        } catch (error) {
+          console.error('[api]', path, error.code || error.message)
+          if (res.writableEnded || res.destroyed) return
+          res.statusCode = error.code === 'ECONNABORTED' ? 504 : 502
+          res.end(JSON.stringify({ code: res.statusCode, message: '上游服务暂不可用' }))
+        }
+      })
+    },
+  }
 
   registerRecommend(app)
 
@@ -168,7 +178,7 @@ function registerRecommend(app) {
     const sign = getSecuritySign(data)
 
     // 发送 get 请求
-    get(url, {
+    return get(url, {
       sign,
       '-': randomVal,
       data,
@@ -226,7 +236,7 @@ function registerRecommend(app) {
           })
         )
       } else {
-        res.end(JSON.stringify(data))
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -257,7 +267,7 @@ function registerSingerList(app) {
     const randomKey = getRandomVal('getUCGI')
     const sign = getSecuritySign(data)
 
-    get(url, {
+    return get(url, {
       sign,
       '-': randomKey,
       data,
@@ -323,7 +333,7 @@ function registerSingerList(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -361,7 +371,7 @@ function registerSingerDetail(app) {
     const randomKey = getRandomVal('getSingerSong')
     const sign = getSecuritySign(data)
 
-    get(url, {
+    return get(url, {
       sign,
       '-': randomKey,
       data,
@@ -381,7 +391,7 @@ function registerSingerDetail(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -393,7 +403,7 @@ function registerSongsUrl(app) {
   app.use('/api/getSongsUrl', (req, res) => {
     const queryString = req.url.split('?')[1]
     const query = qs.parse(queryString)
-    const mid = query['mid[]']
+    const mid = [query['mid[]'] ?? query.mid].flat().filter(Boolean)
 
     let midGroup = []
     // 第三方接口只支持最多处理 100 条数据，所以如果超过 100 条数据，我们要把数据按每组 100 条切割，发送多个请求
@@ -478,7 +488,7 @@ function registerLyric(app) {
     const queryString = req.url.split('?')[1]
     const query = qs.parse(queryString)
 
-    get(url, {
+    return get(url, {
       '-': 'MusicJsonCallback_lrc',
       pcachetime: +new Date(),
       songmid: query.mid,
@@ -495,7 +505,7 @@ function registerLyric(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -530,7 +540,7 @@ function registerAlbum(app) {
 
     const url = `https://u.y.qq.com/cgi-bin/musics.fcg?_=${getRandomVal()}&sign=${sign}`
 
-    post(url, data).then(response => {
+    return post(url, data).then(response => {
       const data = response.data
       if (data.code === ERR_OK) {
         const list = data.req_0.data.songlist
@@ -545,7 +555,7 @@ function registerAlbum(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -568,7 +578,7 @@ function registerTopList(app) {
     const randomKey = getRandomVal('recom')
     const sign = getSecuritySign(data)
 
-    get(url, {
+    return get(url, {
       sign,
       '-': randomKey,
       data,
@@ -605,7 +615,7 @@ function registerTopList(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -639,7 +649,7 @@ function registerTopDetail(app) {
     const randomKey = getRandomVal('getUCGI')
     const sign = getSecuritySign(data)
 
-    get(url, {
+    return get(url, {
       sign,
       '-': randomKey,
       data,
@@ -658,7 +668,7 @@ function registerTopDetail(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -669,7 +679,7 @@ function registerHotKeys(app) {
   app.use('/api/getHotKeys', (req, res) => {
     const url = 'https://c.y.qq.com/splcloud/fcgi-bin/gethotkey.fcg'
 
-    get(url, {
+    return get(url, {
       g_tk_new_20200303: token,
     }).then(response => {
       const data = response.data
@@ -690,7 +700,7 @@ function registerHotKeys(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })
@@ -780,10 +790,11 @@ function registerSearch(app) {
      * user: 8,
      * lyric: 7
      */
-    post(url, params).then(response => {
+    return post(url, params).then(response => {
       // const data = response.data
-      const data = response.data.req_0.data
-      if (data.code === ERR_OK) {
+      const block = response.data?.req_0
+      const data = block?.data
+      if (block?.code === ERR_OK && (data?.code ?? ERR_OK) === ERR_OK && data?.body) {
         const songList = []
         const songData = data.body.song
         const list = songData.list
@@ -818,10 +829,10 @@ function registerSearch(app) {
 
         let singer
         // const zhida = data.data.zhida
-        const zhida = data.body.zhida.list
+        const zhida = showSinger === 'true' && data.body.zhida?.list
         // !!！应该是该为1了
         // if (zhida && zhida.type === 2) {
-        if (zhida && zhida[0] && zhida[0].type === 1) {
+        if (zhida?.[0]?.type === 1 && zhida[0].pic) {
           const mid = zhida[0].pic
             .slice(0, zhida[0].pic.length - 6)
             .replace('http://y.gtimg.cn/music/photo_new/T001R150x150M000', '')
@@ -841,8 +852,7 @@ function registerSearch(app) {
         // !!! 接口被做处理，web端搜索接口默认为10条
         // !!! 改为桌面端
         // const { curnum, curpage, totalnum } = songData
-        const { ein, curpage, sum } = data.meta
-        const hasMore = songList.length !== 0 || 20 * (curpage - 1) + ein < sum
+        const hasMore = list.length > 0 && Number(page) * 20 < data.meta?.sum
 
         res.end(
           JSON.stringify({
@@ -855,7 +865,7 @@ function registerSearch(app) {
           })
         )
       } else {
-        res.end(data)
+        throw new Error('Upstream error: ' + data?.code)
       }
     })
   })

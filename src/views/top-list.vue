@@ -43,7 +43,7 @@ export default {
   },
   async created() {
     const result = await getTopList()
-    this.topList = result.topList
+    this.topList = result?.topList ?? []
     this.loading = false
   },
   methods: {

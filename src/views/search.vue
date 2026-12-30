@@ -81,7 +81,7 @@ const router = useRouter()
 const { saveSearch, deleteSearch, clearSearch } = useSearchHistory()
 
 getHotKeys().then(result => {
-  hotKeys.value = result.hotKeys
+  hotKeys.value = result?.hotKeys ?? []
 })
 
 function refreshScroll() {

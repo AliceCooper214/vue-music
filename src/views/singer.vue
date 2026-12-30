@@ -28,7 +28,7 @@ export default {
   },
   async created() {
     const result = await getSingerList()
-    this.singers = result.singers
+    this.singers = result?.singers ?? []
   },
   methods: {
     selectSinger(singer) {

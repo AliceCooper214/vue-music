@@ -10,6 +10,7 @@ export async function processSongs(songs) {
       return song.mid
     }),
   })
+  if (!result?.map) return []
   const map = result.map
   return songs
     .map(song_1 => {
