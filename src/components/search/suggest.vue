@@ -14,13 +14,31 @@
           <p class="text">{{ singer.name }}</p>
         </div>
       </li>
-      <li class="suggest-item" v-for="song in songs" :key="song.id" @click="selectSong(song)">
-        <div class="icon">
-          <i class="icon-music"></i>
-        </div>
-        <div class="name">
-          <p class="text">{{ song.singer }}-{{ song.name }}</p>
-        </div>
+      <li v-for="song in songs" :key="song.mid">
+        <component
+          :is="song.url ? 'button' : 'a'"
+          class="suggest-item song"
+          v-bind="
+            song.url
+              ? { type: 'button' }
+              : {
+                  href: 'https://y.qq.com/n/ryqq_v2/songDetail/' + encodeURIComponent(song.mid),
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                }
+          "
+          @click="song.url && selectSong(song)"
+        >
+          <div class="icon">
+            <i class="icon-music"></i>
+          </div>
+          <div class="name">
+            <p class="text">{{ song.singer }}-{{ song.name }}</p>
+          </div>
+          <span v-if="!song.url" class="official">
+            {{ song.payPlay > 0 ? 'VIP/付费 · ' : '' }}QQ音乐 ↗
+          </span>
+        </component>
       </li>
       <div class="suggest-item" v-loading:[loadingText]="pullUpLoading"></div>
     </ul>
@@ -104,8 +122,10 @@ export default {
           hasMore.value = false
           return
         }
-        const items = await processSongs(result.songs)
+        const playable = await processSongs(result.songs.filter(song => song.payPlay === 0))
         if (id !== requestId) return
+        const byMid = new Map(playable.map(song => [song.mid, song]))
+        const items = result.songs.map(song => byMid.get(song.mid) ?? song)
         if (!page.value) singer.value = result.singer
         page.value++
         songs.value = songs.value.concat(items)
@@ -147,6 +167,19 @@ export default {
   scrollbar-width: none;
   .suggest-list {
     padding: 0 30px;
+    .song {
+      width: 100%;
+      border: none;
+      background: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .official {
+      margin-left: 8px;
+      color: $color-theme;
+      font-size: $font-size-small;
+    }
     .suggest-item {
       display: flex;
       align-items: center;
