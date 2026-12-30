@@ -104,6 +104,7 @@
 <script>
 import { useStore } from 'vuex'
 import { ref, computed, watch, defineComponent, nextTick } from 'vue'
+import { PLAY_MODE } from '@/assets/js/constant'
 import useMode from './use-mode'
 import useFavorite from './use-favorite'
 import useCd from './use-cd'
@@ -300,7 +301,7 @@ export default defineComponent({
 
     function end() {
       currentTime.value = 0
-      if (playMode.value === PLAY_MODE.loop) {
+      if (store.state.playMode === PLAY_MODE.loop) {
         loop()
       } else {
         next()

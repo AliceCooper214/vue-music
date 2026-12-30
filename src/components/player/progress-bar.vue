@@ -61,7 +61,7 @@ export default {
       this.offset = barWidth * progress
       this.$emit('progress-changing', progress)
     },
-    onTouchEnd(e) {
+    onTouchEnd() {
       const barWidth = this.$el.clientWidth - progressBtnWidth
       const progress = this.$refs.progress.clientWidth / barWidth
       this.$emit('progress-changed', progress)
