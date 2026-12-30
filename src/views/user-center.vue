@@ -27,7 +27,7 @@
 
 <script>
 import Switches from '@/components/base/switches/switches'
-import Scroll from '@/components/wrap-scroll'
+import Scroll from '@/components/base/scroll/scroll'
 import SongList from '@/components/base/song-list/song-list'
 import { mapState, mapActions } from 'vuex'
 

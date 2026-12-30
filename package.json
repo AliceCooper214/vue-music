@@ -19,11 +19,7 @@
     "vuex": "^4.1.0",
     "@vueuse/core": "^14.0.0",
     "embla-carousel-vue": "^8.6.0",
-    "embla-carousel-autoplay": "^8.6.0",
-    "@better-scroll/core": "^2.5.1",
-    "@better-scroll/observe-dom": "^2.5.1",
-    "@better-scroll/pull-up": "^2.5.1",
-    "@better-scroll/slide": "^2.5.1"
+    "embla-carousel-autoplay": "^8.6.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.2",

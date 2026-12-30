@@ -5,12 +5,6 @@
     </div>
     <h1 class="title">{{ title }}</h1>
     <div class="bg-image" :style="bgImageStyle" ref="bgImage">
-      <div class="play-btn-wrapper" :style="playBtnStyle">
-        <div v-show="songs.length > 0" class="play-btn" @click="random">
-          <i class="icon-play"></i>
-          <span class="text">随机播放全部</span>
-        </div>
-      </div>
       <div class="filter" :style="filterStyle"></div>
     </div>
     <scroll
@@ -18,9 +12,20 @@
       :style="scrollStyle"
       v-loading="loading"
       v-no-result:[noResultText]="noResult"
-      :probe-type="3"
+      @touchstart.passive="startPull"
+      @touchmove.passive="pull"
+      @touchend="endPull"
+      @touchcancel="endPull"
       @scroll="onScroll"
     >
+      <div class="cover-space" :style="{ height: imageHeight + pullDistance + 'px' }">
+        <div class="play-btn-wrapper" :style="playBtnStyle">
+          <div v-show="songs.length > 0" class="play-btn" @click="random">
+            <i class="icon-play"></i>
+            <span class="text">随机播放全部</span>
+          </div>
+        </div>
+      </div>
       <div class="song-list-wrapper">
         <song-list :songs="songs" @select="selectItem" :rank="rank"></song-list>
       </div>
@@ -30,7 +35,7 @@
 
 <script>
 import SongList from '@/components/base/song-list/song-list'
-import Scroll from '@/components/wrap-scroll'
+import Scroll from '@/components/base/scroll/scroll'
 import { mapActions, mapState } from 'vuex'
 
 const RESERVED_HEIGHT = 40
@@ -61,6 +66,8 @@ export default {
     return {
       imageHeight: 0,
       scrollY: 0,
+      pullDistance: 0,
+      pullStart: null,
       maxTranslateY: 0,
     }
   },
@@ -107,7 +114,7 @@ export default {
     scrollStyle() {
       const bottom = this.playlist.length ? '60px' : '0'
       return {
-        top: `${this.imageHeight}px`,
+        top: 0,
         bottom,
       }
     },
@@ -134,10 +141,26 @@ export default {
     goBack() {
       this.$router.back()
     },
-    onScroll(pos) {
-      this.scrollY = -pos.y
+    startPull(event) {
+      this.pullStart = this.scrollY === 0 ? event.touches[0].clientY : null
     },
-    selectItem({ song, index }) {
+    pull(event) {
+      if (this.pullStart === null || this.scrollY > 0) return
+      this.pullDistance = Math.min(
+        100,
+        Math.max(0, (event.touches[0].clientY - this.pullStart) / 2)
+      )
+      this.scrollY = -this.pullDistance
+    },
+    endPull() {
+      this.pullDistance = 0
+      this.pullStart = null
+      this.scrollY = Math.max(0, this.scrollY)
+    },
+    onScroll(y) {
+      this.scrollY = y
+    },
+    selectItem({ index }) {
       this.selectPlay({
         list: this.songs,
         index,
@@ -191,6 +214,14 @@ export default {
     transform-origin: top;
     background-size: cover;
 
+    .filter {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 17, 27, 0.4);
+    }
+  }
+  .cover-space {
+    position: relative;
     .play-btn-wrapper {
       position: absolute;
       bottom: 20px;
@@ -221,15 +252,6 @@ export default {
         vertical-align: middle;
         font-size: $font-size-small;
       }
-    }
-
-    .filter {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(7, 17, 27, 0.4);
     }
   }
 

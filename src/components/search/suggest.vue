@@ -28,10 +28,10 @@
 </template>
 
 <script>
-import { ref, watch, computed, nextTick } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { search } from '@/service/search'
 import { processSongs } from '@/service/song'
-import usePullUpLoad from './use-pull-up-load'
+import { useInfiniteScroll } from '@vueuse/core'
 
 export default {
   name: 'suggeest',
@@ -46,77 +46,72 @@ export default {
   setup(props, { emit }) {
     const singer = ref(null)
     const songs = ref([])
-    const hasMore = ref(true)
+    const hasMore = ref(false)
     const page = ref(1)
     const loadingText = ref('')
     const noResultText = ref('抱歉，暂无搜索结果')
     const manualLoading = ref(false)
 
     const loading = computed(() => {
-      return !singer.value && !songs.value.length
+      return hasMore.value && !singer.value && !songs.value.length
     })
 
     const noResult = computed(() => {
       return !singer.value && !songs.value.length && !hasMore.value
     })
 
-    const pullUpLoading = computed(() => {
-      return isPullUpLoad.value && hasMore.value
+    const rootRef = ref(null)
+    const { isLoading: pullUpLoading } = useInfiniteScroll(rootRef, searchMore, {
+      distance: 50,
+      canLoadMore: () => !!props.query && hasMore.value && !manualLoading.value,
     })
 
-    const preventPullUpLoad = computed(() => {
-      return loading.value || manualLoading.value
-    })
-
-    const { isPullUpLoad, rootRef, scroll } = usePullUpLoad(searchMore, preventPullUpLoad)
-
+    let requestId = 0
     watch(
       () => props.query,
       async newQuery => {
         if (!newQuery) {
+          requestId++
+          manualLoading.value = false
+          hasMore.value = false
           return
         }
         await searchFirst()
-      }
+      },
+      { immediate: true }
     )
 
-    async function searchFirst() {
-      if (!props.query) {
-        return
-      }
-      page.value = 1
+    function searchFirst() {
+      if (rootRef.value) rootRef.value.scrollTop = 0
+      page.value = 0
       songs.value = []
       singer.value = null
       hasMore.value = true
-
-      const result = await search(props.query, page.value, props.showSinger)
-      songs.value = await processSongs(result.songs)
-      singer.value = result.singer
-      hasMore.value = result.hasMore
-
-      await nextTick()
-      await makeItScrollable()
+      noResultText.value = '抱歉，暂无搜索结果'
+      return searchMore()
     }
 
     async function searchMore() {
-      if (!hasMore.value) {
-        return
-      }
-      page.value++
-
-      const result = await search(props.query, page.value, props.showSinger)
-      songs.value = songs.value.concat(await processSongs(result.songs))
-      hasMore.value = result.hasMore
-
-      await nextTick()
-      await makeItScrollable()
-    }
-
-    async function makeItScrollable() {
-      if (scroll.value.maxScrollY >= -1) {
-        manualLoading.value = true
-        await searchMore()
-        manualLoading.value = false
+      if (!hasMore.value) return
+      const id = ++requestId
+      const query = props.query
+      manualLoading.value = true
+      try {
+        const result = await search(query, page.value + 1, props.showSinger)
+        if (id !== requestId) return
+        if (!Array.isArray(result?.songs)) {
+          noResultText.value = '搜索失败，请稍后重试'
+          hasMore.value = false
+          return
+        }
+        const items = await processSongs(result.songs)
+        if (id !== requestId) return
+        if (!page.value) singer.value = result.singer
+        page.value++
+        songs.value = songs.value.concat(items)
+        hasMore.value = Boolean(result.hasMore && result.songs.length)
+      } finally {
+        if (id === requestId) manualLoading.value = false
       }
     }
 
@@ -147,7 +142,9 @@ export default {
 <style lang="scss" scoped>
 .suggest {
   height: 100%;
-  overflow: hidden;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
   .suggest-list {
     padding: 0 30px;
     .suggest-item {

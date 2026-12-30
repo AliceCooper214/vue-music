@@ -3,7 +3,7 @@
     <div class="search-input-wrapper">
       <search-input v-model="query"></search-input>
     </div>
-    <scroll ref="scrollRef" class="search-content" v-show="!query">
+    <scroll class="search-content" v-show="!query">
       <div>
         <div class="hot-keys">
           <h1 class="title">热门搜索</h1>
@@ -49,7 +49,7 @@
 
 <script>
 export default {
-  name: 'search',
+  name: 'SearchView',
 }
 </script>
 
@@ -57,9 +57,9 @@ export default {
 import SearchInput from '@/components/search/search-input'
 import Suggest from '@/components/search/suggest'
 import SearchList from '@/components/base/search-list/search-list'
-import Scroll from '@/components/wrap-scroll'
+import Scroll from '@/components/base/scroll/scroll'
 import Confirm from '@/components/base/confirm/confirm'
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed } from 'vue'
 import { getHotKeys } from '@/service/search'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
@@ -69,7 +69,6 @@ import useSearchHistory from '@/components/search/use-search-history'
 
 const query = ref('')
 const hotKeys = ref([])
-const scrollRef = ref(null)
 const selectedSinger = ref(null)
 const confirmRef = ref(null)
 
@@ -82,17 +81,6 @@ const { saveSearch, deleteSearch, clearSearch } = useSearchHistory()
 
 getHotKeys().then(result => {
   hotKeys.value = result?.hotKeys ?? []
-})
-
-function refreshScroll() {
-  scrollRef.value.scroll.refresh()
-}
-
-watch(query, async newQuery => {
-  if (!newQuery) {
-    await nextTick()
-    refreshScroll()
-  }
 })
 
 function addQuery(s) {

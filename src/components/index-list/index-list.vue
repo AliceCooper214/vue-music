@@ -1,19 +1,18 @@
 <template>
-  <scroll class="index-list" :probe-type="3" @scroll="onScroll" ref="scrollRef">
-    <ul ref="groupRef">
-      <li v-for="group in data" :key="group.title" class="group">
-        <h2 class="title">{{ group.title }}</h2>
-        <ul>
-          <li v-for="item in group.list" :key="item.id" class="item" @click="onItemClick(item)">
-            <img class="avatar" v-lazy="item.pic" />
-            <span class="name">{{ item.name }}</span>
-          </li>
-        </ul>
-      </li>
-    </ul>
-    <div class="fixed" v-show="fixedTitle" :style="fixedStyle">
-      <div class="fixed-title">{{ fixedTitle }}</div>
-    </div>
+  <div class="index-list">
+    <scroll style="height: 100%" @scroll="onScroll" ref="scrollRef">
+      <ul ref="groupRef">
+        <li v-for="group in data" :key="group.title" class="group">
+          <h2 class="title">{{ group.title }}</h2>
+          <ul>
+            <li v-for="item in group.list" :key="item.id" class="item" @click="onItemClick(item)">
+              <img class="avatar" v-lazy="item.pic" />
+              <span class="name">{{ item.name }}</span>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </scroll>
     <div
       class="shortcut"
       @touchstart.stop.prevent="onShortcutTouchStart"
@@ -25,6 +24,7 @@
           v-for="(item, index) in shortcutList"
           :key="item"
           :data-index="index"
+          @click="scrollTo(index)"
           class="item"
           :class="{ current: currentIndex === index }"
         >
@@ -32,11 +32,11 @@
         </li>
       </ul>
     </div>
-  </scroll>
+  </div>
 </template>
 
 <script>
-import Scroll from '@/components/wrap-scroll/index'
+import Scroll from '@/components/base/scroll/scroll'
 import useFixed from './use-fixed'
 import useShortcut from './use-shortcut'
 
@@ -52,20 +52,12 @@ export default {
         return []
       },
     },
-    shortcutList: {
-      type: Array,
-      default() {
-        return []
-      },
-    },
   },
   emits: ['select'],
   setup(props, { emit }) {
-    const { groupRef, onScroll, fixedTitle, fixedStyle, currentIndex } = useFixed(props)
-    const { shortcutList, scrollRef, onShortcutTouchStart, onShortcutTouchMove } = useShortcut(
-      props,
-      groupRef
-    )
+    const { groupRef, onScroll, currentIndex } = useFixed()
+    const { shortcutList, scrollRef, scrollTo, onShortcutTouchStart, onShortcutTouchMove } =
+      useShortcut(props, groupRef)
 
     function onItemClick(item) {
       emit('select', item)
@@ -75,11 +67,10 @@ export default {
       onItemClick,
       groupRef,
       onScroll,
-      fixedTitle,
-      fixedStyle,
       currentIndex,
       shortcutList,
       scrollRef,
+      scrollTo,
       onShortcutTouchStart,
       onShortcutTouchMove,
     }
@@ -99,6 +90,8 @@ export default {
     padding-bottom: 30px;
 
     .title {
+      position: sticky;
+      top: 0;
       height: 30px;
       line-height: 30px;
       padding-left: 20px;
@@ -126,23 +119,8 @@ export default {
     }
   }
 
-  .fixed {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-
-    .fixed-title {
-      height: 30px;
-      line-height: 30px;
-      padding-left: 20px;
-      font-size: $font-size-small;
-      color: $color-text-l;
-      background: $color-highlight-background;
-    }
-  }
-
   .shortcut {
+    touch-action: none;
     position: absolute;
     right: 4px;
     top: 50%;

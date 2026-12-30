@@ -103,7 +103,6 @@ export default {
       visible.value = true
 
       await nextTick()
-      refreshScroll()
       scrollToCurrent()
     }
 
@@ -120,10 +119,6 @@ export default {
       store.commit('setPlayingState', true)
     }
 
-    function refreshScroll() {
-      scrollRef.value.scroll.refresh()
-    }
-
     function scrollToCurrent() {
       const index = sequenceList.value.findIndex(song => {
         return currentSong.value.id === song.id
@@ -133,7 +128,7 @@ export default {
       }
       const target = listRef.value.$el.children[index]
 
-      scrollRef.value.scroll.scrollToElement(target, 300)
+      scrollRef.value?.scrollToElement(target)
     }
 
     function removeSong(song) {

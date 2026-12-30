@@ -20,9 +20,9 @@
         </div>
         <div
           class="middle"
-          @touchstart.prevent="onMiddleTouchStart"
-          @touchmove.prevent="onMiddleTouchMove"
-          @touchend.prevent="onMiddleTouchEnd"
+          @touchstart="onMiddleTouchStart"
+          @touchmove="onMiddleTouchMove"
+          @touchend="onMiddleTouchEnd"
         >
           <div class="middle-l" :style="middleLStyle">
             <div ref="cdWrapperRef" class="cd-wrapper">
@@ -474,6 +474,7 @@ export default defineComponent({
       }
     }
     .middle-r {
+      touch-action: pan-y;
       display: inline-block;
       vertical-align: top;
       width: 100%;

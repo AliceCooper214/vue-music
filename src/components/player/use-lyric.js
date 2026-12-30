@@ -68,9 +68,9 @@ export default function useLyric({ songReady, currentTime }) {
     }
     if (lineNum > 5) {
       const lineEl = listEl.children[lineNum - 5]
-      scrollComp.scroll.scrollToElement(lineEl, 1000)
+      scrollComp.scrollToElement(lineEl)
     } else {
-      scrollComp.scroll.scrollTo(0, 0, 1000)
+      scrollComp.scrollToTop()
     }
   }
 

@@ -56,7 +56,7 @@ export default function useMiddleInteractive() {
     }
   }
 
-  function onMiddleTouchEnd(e) {
+  function onMiddleTouchEnd() {
     let offsetWidth
     let opacity
     if (currentShow.value === 'cd') {
@@ -82,7 +82,6 @@ export default function useMiddleInteractive() {
   }
 
   return {
-    currentShow,
     currentShow,
     middleLStyle,
     middleRStyle,

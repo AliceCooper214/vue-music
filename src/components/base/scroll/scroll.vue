@@ -1,34 +1,36 @@
 <template>
-  <div ref="rootRef">
-    <slot></slot>
-  </div>
+  <div ref="root" class="native-scroll" style="overflow: hidden auto"><slot /></div>
 </template>
 
-<script>
-import { ref } from 'vue'
-import useScroll from './use-scroll'
+<script setup>
+import { ref, watch, onActivated } from 'vue'
+import { useScroll } from '@vueuse/core'
+const emit = defineEmits(['scroll'])
+const root = ref(null)
+const { y } = useScroll(root)
+watch(y, value => emit('scroll', value))
+onActivated(() => {
+  if (root.value) root.value.scrollTop = y.value
+})
 
-export default {
-  name: 'scroll',
-  props: {
-    click: {
-      type: Boolean,
-      default: true,
-    },
-    probeType: {
-      type: Number,
-      default: 0,
-    },
-  },
-  emits: ['scroll'],
-  setup(props, { emit }) {
-    const rootRef = ref(null)
-    const scroll = useScroll(rootRef, props, emit)
-
-    return {
-      rootRef,
-      scroll,
-    }
-  },
+function scrollToElement(target, smooth = true) {
+  const el = root.value
+  if (!el || !target) return
+  const top = el.scrollTop + target.getBoundingClientRect().top - el.getBoundingClientRect().top
+  el.scrollTo({ top, behavior: smooth ? 'smooth' : 'instant' })
 }
+defineExpose({
+  scrollToElement,
+  scrollToTop: () => root.value?.scrollTo({ top: 0, behavior: 'smooth' }),
+})
 </script>
+
+<style scoped>
+.native-scroll {
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.native-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>

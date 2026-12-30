@@ -14,12 +14,12 @@
         <div v-show="!query">
           <switches :items="['最近播放', '搜索历史']" v-model="currentIndex"></switches>
           <div class="list-wrapper">
-            <scroll v-if="currentIndex === 0" class="list-scroll" ref="scrollRef">
+            <scroll v-if="currentIndex === 0" class="list-scroll">
               <div class="list-inner">
                 <song-list :songs="playHistory" @select="selectSongBySongList"> </song-list>
               </div>
             </scroll>
-            <scroll v-if="currentIndex === 1" class="list-scroll" ref="scrollRef">
+            <scroll v-if="currentIndex === 1" class="list-scroll">
               <div class="list-inner">
                 <search-list
                   :searches="searchHistory"
@@ -52,7 +52,7 @@ import Scroll from '@/components/base/scroll/scroll'
 import SongList from '@/components/base/song-list/song-list'
 import SearchList from '@/components/base/search-list/search-list'
 import Message from '@/components/base/message/message'
-import { ref, computed, nextTick, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { useStore } from 'vuex'
 import useSearchHistory from '@/components/search/use-search-history'
 
@@ -71,7 +71,6 @@ export default {
     const visible = ref(false)
     const query = ref('')
     const currentIndex = ref(0)
-    const scrollRef = ref(null)
     const messageRef = ref(null)
 
     const store = useStore()
@@ -80,28 +79,12 @@ export default {
 
     const { saveSearch } = useSearchHistory()
 
-    watch(query, async () => {
-      await nextTick()
-      refreshScroll()
-    })
-
-    async function show() {
+    function show() {
       visible.value = true
-
-      await nextTick()
-      refreshScroll()
-    }
-
-    function refreshScroll() {
-      scrollRef.value.scroll.refresh()
     }
 
     function hide() {
       visible.value = false
-    }
-
-    function refreshScroll() {
-      scrollRef.value.scroll.refresh()
     }
 
     function addQuery(s) {
@@ -129,7 +112,6 @@ export default {
     return {
       visible,
       query,
-      scrollRef,
       messageRef,
       currentIndex,
       searchHistory,

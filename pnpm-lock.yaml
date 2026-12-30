@@ -8,18 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@better-scroll/core':
-        specifier: ^2.5.1
-        version: 2.5.1
-      '@better-scroll/observe-dom':
-        specifier: ^2.5.1
-        version: 2.5.1
-      '@better-scroll/pull-up':
-        specifier: ^2.5.1
-        version: 2.5.1
-      '@better-scroll/slide':
-        specifier: ^2.5.1
-        version: 2.5.1
       '@vueuse/core':
         specifier: ^14.0.0
         version: 14.4.0(vue@3.5.48)
@@ -112,21 +100,6 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
-
-  '@better-scroll/core@2.5.1':
-    resolution: {integrity: sha512-koKOuYA55dQ04FJRIVUpMGDr1hbCfWmfX0MGp1hKagkQSWSRpwblqACiwtggVauoj9aaJRJZ9hDsTM4weaavlg==}
-
-  '@better-scroll/observe-dom@2.5.1':
-    resolution: {integrity: sha512-TCMGFLRfpXBPIwtUV/efliUmfmrhSNI7NXdSyjdWjsLOS7dh3eFkmcom5ERVWMaXVELSmujGXLqobT+dT0C/jg==}
-
-  '@better-scroll/pull-up@2.5.1':
-    resolution: {integrity: sha512-1hu3xSMxdB8T391KffpNZ7g93lMwZEHjfb1F1Y4KvIkciDt8nXqkGpqrZF+YwR+EJTgYcWqUO8kgmI6XXu7Pkg==}
-
-  '@better-scroll/shared-utils@2.5.1':
-    resolution: {integrity: sha512-AplkfSjXVYP9LZiD6JsKgmgQJ/mG4uuLmBuwLz8W5OsYc7AYTfN8kw6GqZ5OwCGoXkVhBGyd8NeC4xwYItp0aw==}
-
-  '@better-scroll/slide@2.5.1':
-    resolution: {integrity: sha512-aDOrfsmjAcz6DXN7mDX3tPieAn195R43Yn9e3waI19TIEok/mQlI1a/kb5quqWOoxkiaZQ8xe3vx5ZTj9C+F6Q==}
 
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
@@ -1644,24 +1617,6 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
-
-  '@better-scroll/core@2.5.1':
-    dependencies:
-      '@better-scroll/shared-utils': 2.5.1
-
-  '@better-scroll/observe-dom@2.5.1':
-    dependencies:
-      '@better-scroll/core': 2.5.1
-
-  '@better-scroll/pull-up@2.5.1':
-    dependencies:
-      '@better-scroll/core': 2.5.1
-
-  '@better-scroll/shared-utils@2.5.1': {}
-
-  '@better-scroll/slide@2.5.1':
-    dependencies:
-      '@better-scroll/core': 2.5.1
 
   '@bufbuild/protobuf@2.17.0': {}
 
