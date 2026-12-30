@@ -795,37 +795,20 @@ function registerSearch(app) {
       const block = response.data?.req_0
       const data = block?.data
       if (block?.code === ERR_OK && (data?.code ?? ERR_OK) === ERR_OK && data?.body) {
-        const songList = []
-        const songData = data.body.song
-        const list = songData.list
-
-        list.forEach(item => {
-          const info = item
-          // if (info.pay.payplay !== 0 || !info.interval) {
-          if (info.pay.pay_play !== 0 || !info.interval) {
-            // 过滤付费歌曲
-            return
-          }
-
-          const song = {
-            // id: info.songid,
-            id: info.id,
-            // mid: info.songmid,
-            mid: info.mid,
-            // name: info.songname,
-            name: info.name,
-            singer: mergeSinger(info.singer),
-            url: '',
-            duration: info.interval,
-            // pic: info.albumm.id
-            pic: info.album.pmid
-              ? // ? `https://y.gtimg.cn/music/photo_new/T002R800x800M000${info.albummid}.jpg?max_age=2592000`
-                `https://y.gtimg.cn/music/photo_new/T002R800x800M000${info.album.pmid}.jpg?max_age=2592000`
-              : fallbackPicUrl,
-            album: info.album.name,
-          }
-          songList.push(song)
-        })
+        const list = data.body.song.list
+        const songList = list.filter(info => info.mid && info.interval).map(info => ({
+          id: info.id,
+          mid: info.mid,
+          name: info.name,
+          singer: mergeSinger(info.singer),
+          payPlay: info.pay?.pay_play ?? null,
+          url: '',
+          duration: info.interval,
+          pic: info.album?.pmid
+            ? 'https://y.gtimg.cn/music/photo_new/T002R800x800M000' + info.album.pmid + '.jpg?max_age=2592000'
+            : fallbackPicUrl,
+          album: info.album?.name ?? '',
+        }))
 
         let singer
         // const zhida = data.data.zhida
