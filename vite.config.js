@@ -18,8 +18,8 @@ export default defineConfig({
     preprocessorOptions: {
       scss: {
         additionalData: `
-          @import "@/assets/scss/variable.scss";
-          @import "@/assets/scss/mixin.scss";
+          @use "@/assets/scss/variable" as *;
+          @use "@/assets/scss/mixin" as *;
         `,
       },
     },
