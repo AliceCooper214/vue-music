@@ -19,8 +19,7 @@
     "@vueuse/core": "^14.0.0",
     "embla-carousel-vue": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
-    "pinia": "^4.1.1",
-    "vuex": "^4.1.0"
+    "pinia": "^4.1.1"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.1.2",
