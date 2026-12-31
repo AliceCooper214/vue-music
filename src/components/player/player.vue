@@ -102,7 +102,8 @@
 </template>
 
 <script>
-import { useStore } from 'vuex'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import { ref, computed, watch, defineComponent, nextTick } from 'vue'
 import { PLAY_MODE } from '@/assets/js/constant'
 import useMode from './use-mode'
@@ -111,7 +112,7 @@ import useCd from './use-cd'
 import useLyric from './use-lyric'
 import useMiddleInteractive from './use-middle-interactive'
 import useAnimation from './use-animation'
-import usePlayHistory from './use-play-history'
+import { useLibraryStore } from '@/store/library'
 import MiniPlayer from './mini-player.vue'
 import ProgressBar from './progress-bar.vue'
 import Scroll from '@/components/base/scroll/scroll'
@@ -131,11 +132,8 @@ export default defineComponent({
     const currentTime = ref(0)
     let progressChanging = false
 
-    const store = useStore()
-    const fullScreen = computed(() => store.state.fullScreen)
-    const currentSong = computed(() => store.getters.currentSong)
-    const playing = computed(() => store.state.playing)
-    const currentIndex = computed(() => store.state.currentIndex)
+    const store = usePlayerStore()
+    const { fullScreen, currentSong, playing, currentIndex, playlist } = storeToRefs(store)
 
     const { modeIcon, changeMode } = useMode()
     const { getFavoriteIcon, toggleFavorite } = useFavorite()
@@ -159,9 +157,8 @@ export default defineComponent({
       onMiddleTouchEnd,
     } = useMiddleInteractive()
     const { cdWrapperRef, enter, afterEnter, leave, afterLeave } = useAnimation()
-    const { savePlay } = usePlayHistory()
+    const { savePlay } = useLibraryStore()
 
-    const playlist = computed(() => store.state.playlist)
 
     const playIcon = computed(() => {
       return playing.value ? 'icon-pause' : 'icon-play'
@@ -184,7 +181,7 @@ export default defineComponent({
       const audioEl = audioRef.value
       audioEl.src = newSong.url
       audioEl.play()
-      store.commit('setPlayingState', true)
+      store.playing = true
     })
 
     watch(playing, newPlaying => {
@@ -209,18 +206,18 @@ export default defineComponent({
     })
 
     function goBack() {
-      store.commit('setFullScreen', false)
+      store.fullScreen = false
     }
 
     function togglePlay() {
       if (!songReady.value) {
         return
       }
-      store.commit('setPlayingState', !playing.value)
+      store.playing = !playing.value
     }
 
     function pause() {
-      store.commit('setPlayingState', false)
+      store.playing = false
     }
 
     function prev() {
@@ -236,7 +233,7 @@ export default defineComponent({
         if (index === -1) {
           index = list.length - 1
         }
-        store.commit('setCurrentIndex', index)
+        store.currentIndex = index
       }
     }
 
@@ -253,7 +250,7 @@ export default defineComponent({
         if (index === list.length) {
           index = 0
         }
-        store.commit('setCurrentIndex', index)
+        store.currentIndex = index
       }
     }
 
@@ -261,7 +258,7 @@ export default defineComponent({
       const audioEl = audioRef.value
       audioEl.currentTime = 0
       audioEl.play()
-      store.commit('setPlayingState', true)
+      store.playing = true
     }
 
     function ready() {
@@ -294,14 +291,14 @@ export default defineComponent({
       progressChanging = false
       audioRef.value.currentTime = currentTime.value = currentSong.value.duration * progress
       if (!playing.value) {
-        store.commit('setPlayingState', true)
+        store.playing = true
       }
       playLyric()
     }
 
     function end() {
       currentTime.value = 0
-      if (store.state.playMode === PLAY_MODE.loop) {
+      if (store.playMode === PLAY_MODE.loop) {
         loop()
       } else {
         next()

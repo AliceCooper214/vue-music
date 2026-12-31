@@ -59,25 +59,27 @@ import Suggest from '@/components/search/suggest'
 import SearchList from '@/components/base/search-list/search-list'
 import Scroll from '@/components/base/scroll/scroll'
 import Confirm from '@/components/base/confirm/confirm'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { getHotKeys } from '@/service/search'
-import { useStore } from 'vuex'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import { useRouter } from 'vue-router'
 import storage from 'good-storage'
 import { SINGER_KEY } from '@/assets/js/constant'
-import useSearchHistory from '@/components/search/use-search-history'
+import { useLibraryStore } from '@/store/library'
 
 const query = ref('')
 const hotKeys = ref([])
 const selectedSinger = ref(null)
 const confirmRef = ref(null)
 
-const store = useStore()
-const searchHistory = computed(() => store.state.searchHistory)
+const store = usePlayerStore()
+const library = useLibraryStore()
+const { searchHistory } = storeToRefs(library)
 
 const router = useRouter()
 
-const { saveSearch, deleteSearch, clearSearch } = useSearchHistory()
+const { saveSearch, deleteSearch, clearSearch } = library
 
 getHotKeys().then(result => {
   hotKeys.value = result?.hotKeys ?? []
@@ -89,7 +91,7 @@ function addQuery(s) {
 
 function selectSong(song) {
   saveSearch(query.value)
-  store.dispatch('addSong', song)
+  store.addSong(song)
 }
 
 function selectSinger(singer) {

@@ -3,17 +3,13 @@
   <tab></tab>
   <router-view :style="viewStyle" v-slot="{ Component }">
     <keep-alive>
-      <component :is="Component"/>
+      <component :is="Component" />
     </keep-alive>
   </router-view>
-  <router-view
-    :style="viewStyle"
-    name="user"
-    v-slot="{ Component }"
-  >
+  <router-view :style="viewStyle" name="user" v-slot="{ Component }">
     <transition appear name="slide">
       <keep-alive>
-        <component :is="Component"/>
+        <component :is="Component" />
       </keep-alive>
     </transition>
   </router-view>
@@ -21,27 +17,26 @@
 </template>
 
 <script>
-  import Header from '@/components/header/header'
-  import Tab from '@/components/tab/tab'
-  import Player from '@/components/player/player'
-  import { mapState } from 'vuex'
+import Header from '@/components/header/header'
+import Tab from '@/components/tab/tab'
+import Player from '@/components/player/player'
+import { mapState } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 
-  export default {
-    components: {
-      Player,
-      MHeader: Header,
-      Tab
+export default {
+  components: {
+    Player,
+    MHeader: Header,
+    Tab,
+  },
+  computed: {
+    viewStyle() {
+      const bottom = this.playlist.length ? '60px' : '0'
+      return {
+        bottom,
+      }
     },
-    computed: {
-      viewStyle() {
-        const bottom = this.playlist.length ? '60px' : '0'
-        return {
-          bottom
-        }
-      },
-      ...mapState([
-        'playlist'
-      ])
-    }
-  }
+    ...mapState(usePlayerStore, ['playlist']),
+  },
+}
 </script>

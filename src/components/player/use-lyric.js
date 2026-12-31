@@ -1,5 +1,6 @@
-import { computed, watch, ref } from 'vue'
-import { useStore } from 'vuex'
+import { watch, ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import Lyric from 'lyric-parser'
 import { getLyric } from '@/service/song'
 
@@ -11,8 +12,8 @@ export default function useLyric({ songReady, currentTime }) {
   const lyricScrollRef = ref(null)
   const lyricListRef = ref(null)
 
-  const store = useStore()
-  const currentSong = computed(() => store.getters.currentSong)
+  const store = usePlayerStore()
+  const { currentSong } = storeToRefs(store)
 
   watch(currentSong, async newSong => {
     if (!newSong.url || !newSong.id) {
@@ -25,7 +26,7 @@ export default function useLyric({ songReady, currentTime }) {
     playingLyric.value = ''
 
     const lyric = await getLyric(newSong)
-    store.commit('addSongLyric', {
+    store.addSongLyric({
       song: newSong,
       lyric,
     })

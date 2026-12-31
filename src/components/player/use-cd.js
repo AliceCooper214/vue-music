@@ -1,12 +1,13 @@
-import { useStore } from 'vuex'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import { computed, ref, watch } from 'vue'
 
 export default function useCd() {
   const cdRef = ref(null)
   const cdImageRef = ref(null)
 
-  const store = useStore()
-  const playing = computed(() => store.state.playing)
+  const store = usePlayerStore()
+  const { playing } = storeToRefs(store)
 
   const cdCls = computed(() => {
     return playing.value ? 'playing' : ''

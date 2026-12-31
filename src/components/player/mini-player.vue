@@ -29,7 +29,8 @@
 
 <script>
 import { computed, ref } from 'vue'
-import { useStore } from 'vuex'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import useCd from './use-cd'
 import useMiniSlider from './use-mini-slider'
 import ProgressCircle from './progress-circle'
@@ -51,11 +52,8 @@ export default {
   setup() {
     const playlistRef = ref(null)
 
-    const store = useStore()
-    const fullScreen = computed(() => store.state.fullScreen)
-    const currentSong = computed(() => store.getters.currentSong)
-    const playing = computed(() => store.state.playing)
-    const playlist = computed(() => store.state.playlist)
+    const store = usePlayerStore()
+    const { fullScreen, currentSong, playing, playlist } = storeToRefs(store)
 
     const { cdCls, cdImageRef, cdRef } = useCd()
     const { sliderWrapperRef } = useMiniSlider()
@@ -63,7 +61,7 @@ export default {
     const miniPlayIcon = computed(() => (playing.value ? 'icon-pause-mini' : 'icon-play-mini'))
 
     function showNormalPlayer() {
-      store.commit('setFullScreen', true)
+      store.fullScreen = true
     }
 
     function showPlaylist() {

@@ -36,7 +36,8 @@
 <script>
 import SongList from '@/components/base/song-list/song-list'
 import Scroll from '@/components/base/scroll/scroll'
-import { mapActions, mapState } from 'vuex'
+import { mapActions, mapState } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 
 const RESERVED_HEIGHT = 40
 
@@ -131,7 +132,7 @@ export default {
         backdropFilter: `blur(${blur}px)`,
       }
     },
-    ...mapState(['playlist']),
+    ...mapState(usePlayerStore, ['playlist']),
   },
   mounted() {
     this.imageHeight = this.$refs.bgImage.clientHeight
@@ -169,7 +170,7 @@ export default {
     random() {
       this.randomPlay(this.songs)
     },
-    ...mapActions(['selectPlay', 'randomPlay']),
+    ...mapActions(usePlayerStore, ['selectPlay', 'randomPlay']),
   },
 }
 </script>

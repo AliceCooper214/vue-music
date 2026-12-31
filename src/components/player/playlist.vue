@@ -57,8 +57,9 @@
 import Scroll from '@/components/base/scroll/scroll'
 import Confirm from '@/components/base/confirm/confirm'
 import AddSong from '@/components/add-song/add-song'
-import { ref, computed, nextTick, watch } from 'vue'
-import { useStore } from 'vuex'
+import { ref, nextTick, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import useMode from './use-mode'
 import useFavorite from './use-favorite'
 
@@ -77,10 +78,8 @@ export default {
     const confirmRef = ref(null)
     const addSongRef = ref(null)
 
-    const store = useStore()
-    const playlist = computed(() => store.state.playlist)
-    const sequenceList = computed(() => store.state.sequenceList)
-    const currentSong = computed(() => store.getters.currentSong)
+    const store = usePlayerStore()
+    const { playlist, sequenceList, currentSong } = storeToRefs(store)
 
     const { modeIcon, modeText, changeMode } = useMode()
     const { getFavoriteIcon, toggleFavorite } = useFavorite()
@@ -115,8 +114,8 @@ export default {
         return song.id === item.id
       })
 
-      store.commit('setCurrentIndex', index)
-      store.commit('setPlayingState', true)
+      store.currentIndex = index
+      store.playing = true
     }
 
     function scrollToCurrent() {
@@ -136,7 +135,7 @@ export default {
         return
       }
       removing.value = true
-      store.dispatch('removeSong', song)
+      store.removeSong(song)
       if (!playlist.value.length) {
         hide()
       }
@@ -150,7 +149,7 @@ export default {
     }
 
     function confirmClear() {
-      store.dispatch('clearSongList')
+      store.clearSongList()
       hide()
     }
 

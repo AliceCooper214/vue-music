@@ -52,9 +52,10 @@ import Scroll from '@/components/base/scroll/scroll'
 import SongList from '@/components/base/song-list/song-list'
 import SearchList from '@/components/base/search-list/search-list'
 import Message from '@/components/base/message/message'
-import { ref, computed } from 'vue'
-import { useStore } from 'vuex'
-import useSearchHistory from '@/components/search/use-search-history'
+import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
+import { useLibraryStore } from '@/store/library'
 
 export default {
   name: 'add-song',
@@ -73,11 +74,11 @@ export default {
     const currentIndex = ref(0)
     const messageRef = ref(null)
 
-    const store = useStore()
-    const searchHistory = computed(() => store.state.searchHistory)
-    const playHistory = computed(() => store.state.playHistory)
+    const store = usePlayerStore()
+    const library = useLibraryStore()
+    const { searchHistory, playHistory } = storeToRefs(library)
 
-    const { saveSearch } = useSearchHistory()
+    const { saveSearch } = library
 
     function show() {
       visible.value = true
@@ -101,7 +102,7 @@ export default {
     }
 
     function addSong(song) {
-      store.dispatch('addSong', song)
+      store.addSong(song)
       showMessage()
     }
 

@@ -1,10 +1,11 @@
 import { computed } from 'vue'
-import { useStore } from 'vuex'
+import { storeToRefs } from 'pinia'
+import { usePlayerStore } from '@/store/player'
 import { PLAY_MODE } from '@/assets/js/constant'
 
 export default function useMode() {
-  const store = useStore()
-  const playMode = computed(() => store.state.playMode)
+  const store = usePlayerStore()
+  const { playMode } = storeToRefs(store)
 
   const modeIcon = computed(() => {
     const playModeVal = playMode.value
@@ -26,7 +27,7 @@ export default function useMode() {
 
   function changeMode() {
     const mode = (playMode.value + 1) % 3
-    store.dispatch('changeMode', mode)
+    store.changeMode(mode)
   }
 
   return {

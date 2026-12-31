@@ -1,14 +1,14 @@
 import { watch } from 'vue'
-import { useStore } from 'vuex'
+import { usePlayerStore } from '@/store/player'
 import useEmblaCarousel from 'embla-carousel-vue'
 
 export default function useMiniSlider() {
-  const { state, commit } = useStore()
+  const store = usePlayerStore()
   const [sliderWrapperRef, api] = useEmblaCarousel({ loop: true })
 
   function syncIndex() {
-    if (!state.fullScreen && state.playlist[state.currentIndex]) {
-      api.value?.scrollTo(state.currentIndex, true)
+    if (!store.fullScreen && store.playlist[store.currentIndex]) {
+      api.value?.scrollTo(store.currentIndex, true)
     }
   }
 
@@ -16,17 +16,17 @@ export default function useMiniSlider() {
     if (!carousel) return
     carousel.on('reInit', syncIndex).on('select', () => {
       const index = carousel.selectedScrollSnap()
-      if (!state.fullScreen && state.playlist[index] && index !== state.currentIndex) {
-        commit('setCurrentIndex', index)
+      if (!store.fullScreen && store.playlist[index] && index !== store.currentIndex) {
+        store.currentIndex = index
       }
     })
     syncIndex()
   })
-  watch(() => state.currentIndex, syncIndex, { flush: 'post' })
+  watch(() => store.currentIndex, syncIndex, { flush: 'post' })
   watch(
-    [() => state.fullScreen, () => state.playlist.length],
+    [() => store.fullScreen, () => store.playlist.length],
     () => {
-      if (!state.fullScreen) api.value?.reInit()
+      if (!store.fullScreen) api.value?.reInit()
     },
     { flush: 'post' }
   )

@@ -29,7 +29,9 @@
 import Switches from '@/components/base/switches/switches'
 import Scroll from '@/components/base/scroll/scroll'
 import SongList from '@/components/base/song-list/song-list'
-import { mapState, mapActions } from 'vuex'
+import { mapState, mapActions } from 'pinia'
+import { usePlayerStore } from '@/store/player'
+import { useLibraryStore } from '@/store/library'
 
 export default {
   name: 'user-center',
@@ -53,7 +55,7 @@ export default {
     currentList() {
       return this.currentIndex === 0 ? this.favoriteList : this.playHistory
     },
-    ...mapState(['favoriteList', 'playHistory']),
+    ...mapState(useLibraryStore, ['favoriteList', 'playHistory']),
   },
   methods: {
     back() {
@@ -65,7 +67,7 @@ export default {
     random() {
       this.randomPlay(this.currentList)
     },
-    ...mapActions(['addSong', 'randomPlay']),
+    ...mapActions(usePlayerStore, ['addSong', 'randomPlay']),
   },
 }
 </script>
